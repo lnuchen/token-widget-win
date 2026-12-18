@@ -1,0 +1,88 @@
+/* black a: one black shape on the right edge. Colour belongs to the rings only. */
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; user-select: none; -webkit-user-select: none; cursor: default; }
+body { font: 13px/1.3 "Segoe UI Variable Text", "Segoe UI", "Microsoft JhengHei UI", -apple-system, system-ui, sans-serif; color: #fff; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+h2, p, dl, dd { margin: 0; }
+button { font: inherit; color: inherit; border: 0; padding: 0; background: none; cursor: pointer; }
+
+/* Only the black itself takes the mouse; everything around it belongs to the desktop. */
+#stage, .inside { position: fixed; inset: 0; pointer-events: none; }
+.shape { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.shape path { fill: #000; pointer-events: fill; }
+#stage button, .card, .set { pointer-events: auto; }
+#stage button { transition: scale .18s cubic-bezier(.3,1.5,.5,1), filter .14s; }
+#stage button:hover { filter: brightness(1.14); }
+#stage button:active { scale: .94; }
+:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
+.quiet { color: rgba(255,255,255,.62); font-size: 11px; line-height: 1.5; }
+
+.dot { position: absolute; display: grid; place-items: center; justify-items: end; padding-right: 4.5px; }
+.dot::after { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #fff; transition: opacity .1s, scale .1s; }
+.wid:not(.collapsed) .dot { pointer-events: none !important; }
+.wid:not(.collapsed) .dot::after { opacity: 0; scale: .2; }
+.collapsed .dot::after { transition: opacity .18s ease-out .1s, scale .18s ease-out .1s; }
+.collapsed .gear, .wid:not(.sidebar) .row { pointer-events: none !important; }
+
+.row { position: absolute; display: grid; place-content: center; justify-items: center; gap: 7px; border-radius: 20px; }
+.ring { width: 40px; height: 40px; display: block; overflow: visible; }
+.ring circle { fill: none; stroke-width: 4; }
+.ring .track { stroke: rgba(255,255,255,.18); }
+.ring .arc { stroke-linecap: round; transform: rotate(-90deg); transform-origin: 20px 20px; }
+.icon { fill: none; stroke: #fff; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.roll { position: relative; display: inline-block; overflow: clip; white-space: nowrap; }
+.row .roll { font-size: 12px; font-weight: 500; line-height: 15px; }
+.roll span { display: block; }
+.roll .was { position: absolute; inset: 0; animation: rollout .22s ease-out both; }
+.roll .now { animation: rollin .22s ease-out both; }
+@keyframes rollin { from { transform: translateY(80%); opacity: 0; } }
+@keyframes rollout { to { transform: translateY(-80%); opacity: 0; } }
+
+.card { position: absolute; width: 180px; height: 88px; }
+.face { position: absolute; inset: 0; padding: 12px 2px 8px 18px; animation: facein .22s ease-out .105s both; }
+.face.gone { animation: faceout .11s ease-out both; pointer-events: none; }
+@keyframes facein { from { opacity: 0; filter: blur(6px); } }
+@keyframes faceout { to { opacity: 0; filter: blur(6px); } }
+.face header { display: flex; align-items: center; gap: 6px; height: 20px; font-size: 12px; font-weight: 500; white-space: nowrap; }
+.face header small { font-size: 10px; font-weight: 400; color: rgba(255,255,255,.62); }
+.pin { margin-left: auto; width: 24px; height: 20px; display: grid; place-items: center; color: rgba(255,255,255,.62); border-radius: 8px; }
+.pin svg { width: 13px; height: 13px; stroke: currentColor; }
+.pin[aria-pressed="true"] svg { fill: currentColor; }
+.face dl { display: flex; align-items: baseline; gap: 10px; margin-top: 8px; }
+.face dl div { display: flex; align-items: baseline; gap: 3px; white-space: nowrap; }
+.face dd { font-size: 16px; font-weight: 500; line-height: 21px; }
+.face dt { order: 1; font-size: 10px; color: rgba(255,255,255,.62); }
+.face .foot { margin-top: 3px; font-size: 10px; line-height: 13px; color: rgba(255,255,255,.62); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.face .why { margin-top: 8px; padding-right: 12px; font-size: 11px; line-height: 1.45; color: rgba(255,255,255,.62); }
+
+.set { position: absolute; right: 0; width: 304px; padding: 16px; display: grid; gap: 14px; overflow: hidden auto; scrollbar-width: none; opacity: 0; visibility: hidden; transition: opacity .12s ease-out, visibility 0s .12s; }
+.settings .set { opacity: 1; visibility: visible; transition: opacity .22s ease-out .13s, visibility 0s; }
+.set header { display: flex; justify-content: space-between; align-items: center; }
+.set h2 { font-size: 14px; font-weight: 600; }
+.x { width: 26px; height: 26px; border-radius: 13px; background: rgba(255,255,255,.22); display: grid; place-items: center; }
+.x svg { width: 12px; height: 12px; stroke-width: 3.4; }
+.seg { display: grid; gap: 6px; }
+.seg > div { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; border-radius: 11px; background: rgba(255,255,255,.09); }
+.seg i { position: absolute; top: 3px; left: 3px; height: 28px; border-radius: 8px; background: rgba(255,255,255,.22); transition: transform .3s cubic-bezier(.3,1.35,.5,1); }
+.seg button { position: relative; height: 28px; border-radius: 8px; font-size: 12px; color: rgba(255,255,255,.62); }
+.seg button[aria-pressed="true"] { color: #fff; font-weight: 600; }
+.subs { display: grid; gap: 8px; }
+.subs:empty { display: none; }
+.sub { display: grid; gap: 6px; }
+.sub > div { display: flex; align-items: center; gap: 8px; min-height: 22px; font-size: 12px; font-weight: 500; }
+.sub > div svg { width: 16px; height: 16px; }
+.sub > div span { margin-left: auto; font-size: 11px; font-weight: 400; color: rgba(255,255,255,.62); }
+.sub .help { padding-left: 24px; display: grid; gap: 8px; }
+.sub .help code { font: inherit; color: #fff; }
+.pills { display: flex; gap: 8px; }
+.chip { height: 24px; padding: 0 10px; border-radius: 12px; background: rgba(255,255,255,.22); font-size: 11px; font-weight: 500; }
+.plain { height: 32px; border-radius: 11px; background: rgba(255,255,255,.09); font-size: 12px; color: rgba(255,255,255,.62); }
+
+.gear { position: absolute; left: 0; top: 0; width: 44px; height: 44px; border-radius: 22px; background: #000; display: grid; place-items: center; }
+.gear svg { width: 20px; height: 20px; transition: transform .44s cubic-bezier(.3,1.5,.5,1); }
+.settings .gear svg { transform: rotate(60deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  #stage button, .gear svg, .seg i, .set, .settings .set, .dot::after { transition-duration: .01s; transition-delay: 0s; }
+  .roll span, .face { animation-duration: .01s; animation-delay: 0s; }
+}

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Widget preview</title>
+<!-- The real page with a pretend system behind it, for looking at the widget in an ordinary browser. -->
+<link rel="stylesheet" href="../src/renderer/style.css">
+<style>html { background: #C9D2D4; }</style>
+</head>
+<body>
+<div id="stage"></div>
+<script>
+const q = new URLSearchParams(location.search), HOUR = 3600e3;
+const sample = {
+  ok: [{ id: 'claude', plan: 'max', issue: null, updatedAt: Date.now(), windows: [{ kind: 'session', usedPercent: 38, resetsAt: Date.now() + 2 * HOUR }, { kind: 'weekly', usedPercent: 52, resetsAt: Date.now() + 80 * HOUR }] },
+       { id: 'gpt', plan: 'plus', issue: null, updatedAt: Date.now(), windows: [{ kind: 'session', usedPercent: 64, resetsAt: Date.now() + HOUR }, { kind: 'weekly', usedPercent: 27, resetsAt: Date.now() + 30 * HOUR }] }],
+  full: [{ id: 'claude', plan: 'max', issue: null, updatedAt: Date.now(), windows: [{ kind: 'session', usedPercent: 100, resetsAt: Date.now() + 2 * HOUR }, { kind: 'weekly', usedPercent: 100, resetsAt: Date.now() + 80 * HOUR }] },
+         { id: 'gpt', plan: 'plus', issue: null, updatedAt: Date.now(), windows: [{ kind: 'weekly', usedPercent: 0, resetsAt: Date.now() + 30 * HOUR }] }],
+  trouble: [{ id: 'claude', plan: null, issue: 'signedOut', updatedAt: null, windows: [] }, { id: 'gpt', plan: null, issue: 'commandMissing', updatedAt: null, windows: [] }],
+  stale: [{ id: 'claude', plan: 'max', issue: 'unreachable', updatedAt: Date.now() - HOUR, windows: [{ kind: 'weekly', usedPercent: 52, resetsAt: null }] }, { id: 'gpt', plan: null, issue: 'unreachable', updatedAt: null, windows: [] }],
+}[q.get('case') ?? 'ok'];
+window.ticks = 0; window.calls = []; window.errs = [];
+addEventListener('error', (e) => errs.push(e.message)); addEventListener('unhandledrejection', (e) => errs.push(String(e.reason)));
+if (q.has('timer')) window.requestAnimationFrame = (f) => setTimeout(() => { ticks++; f(performance.now()); }, 16);
+let settings = { quotaWindow: 'weekly', quotaMeasure: 'used', source: 'live' }, auto = true;
+const log = (name, value) => { calls.push(name); return value; };
+window.tw = {
+  state: async () => ({ settings, statuses: sample.map((s) => ({ ...s, windows: [], issue: 'loading', plan: null })), autostart: auto }),
+  saveSettings: async (c) => log('save', settings = { ...settings, ...c }),
+  readQuota: async () => { await new Promise((r) => setTimeout(r, 150)); return log('read', sample); },
+  expand: async () => log('expand', { ok: !q.has('blocked'), pointerInside: !q.has('away') }),
+  shrink: async () => log('shrink'),
+  interactive: (on) => log(`interactive:${on}`),
+  setAutostart: async (on) => log('autostart', auto = on),
+  copy: async (id) => log(`copy:${id}`, true),
+  quit: () => log('quit'),
+  onReset: (f) => { window.resetWidget = f; },
+  onAutostart: () => {},
+};
+</script>
+<script type="module" src="../src/renderer/widget.js"></script>
+</body>
+</html>
