@@ -86,7 +86,10 @@ function draw() {
   const room = Math.max((high - CARD_H) / 2, 0);
   cardEl.style.left = `${W - SIDE - CARD}px`; cardEl.style.top = `${H / 2 + clamp(cardY.value, -room, room) - CARD_H / 2}px`;
   const g = Math.max(gear.value, 0), [gx, gy] = edge.at(SIDE / 2, high / 2 + 32);
-  gearEl.style.transform = `translate(${gx - 22}px, ${gy - 22}px) scale(${g})`; gearEl.style.opacity = Math.min(g * 2, 1);
+  // Placed with `translate`, not inside `transform`: the press feedback (`scale` in style.css) must shrink it around
+  // its own centre. Inside `transform` it shrank towards the corner of the window, slid out from under the pointer,
+  // and the release landed beside it, so the click never happened.
+  gearEl.style.translate = `${gx - 22}px ${gy - 22}px`; gearEl.style.transform = `scale(${g})`; gearEl.style.opacity = Math.min(g * 2, 1);
   rowEls.forEach((row, i) => {
     const s = Math.max(appear[i].value, 0), f = sweep[i].value;
     row.style.transform = `scale(${0.5 + s / 2})`; row.style.opacity = Math.min(s, 1);
