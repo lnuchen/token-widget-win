@@ -12,7 +12,7 @@
 
 遇到錯誤就照錯誤訊息處理，不要硬重試。
 
-**權限**：下載（GitHub、npm、Electron）需要連網；第 3 步會寫入 `%LOCALAPPDATA%\Programs` 並啟動程式。如果你在沙箱裡執行，這些步驟要向使用者請求權限，並在沙箱外執行；尤其是啟動小工具，在沙箱裡啟動可能無法登記開機自動啟動，也可能讀不到額度。
+**權限**：`git clone`、`npm.cmd ci`、`npm.cmd run build` 都會下載東西，需要連網；第 3 步會寫入 `%LOCALAPPDATA%\Programs` 並啟動程式。如果你在沙箱裡執行，這些步驟要向使用者請求權限，並在沙箱外執行；尤其是啟動小工具，在沙箱裡啟動可能無法登記開機自動啟動，也可能讀不到額度。「你自己能查的」那幾項檢查同樣在沙箱外執行，否則看到的可能是另一個使用者的登錄檔。
 
 **`npm` 被擋**：若出現「因為這個系統上已停用指令碼執行」，改用 `npm.cmd`（下面已經這樣寫）；`claude`、`codex`、`npx` 遇到同樣情況也是加上 `.cmd`。不要為此更改系統的執行原則。
 
@@ -20,12 +20,23 @@
 
 ```powershell
 git --version
-node --version     # 需要 22 以上
+node --version     # 需要 22.12 以上
 claude --version
 codex --version
 ```
 
-- 沒有 Git 或 Node.js（或 Node.js 低於 22）：先問使用者，同意後用 `winget install Git.Git`、`winget install OpenJS.NodeJS.LTS` 安裝，再開新的終端機。
+- 沒有 Git 或 Node.js（或 Node.js 低於 22.12）：先問使用者，並說明安裝等於接受 winget 與該套件的授權條款、過程中 Windows 可能跳出系統管理員確認。同意後只裝缺少的：
+
+  ```powershell
+  winget install -e --id Git.Git --source winget --accept-source-agreements --accept-package-agreements
+  winget install -e --id OpenJS.NodeJS.LTS --source winget --accept-source-agreements --accept-package-agreements
+  ```
+
+  剛裝好時，已經開著的終端機還找不到 `git`、`node`。開新的終端機，或在之後的每個指令前先執行：
+
+  ```powershell
+  $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
+  ```
 - 沒有 `claude` 或 `codex`，或還沒登入：小工具仍可安裝，只是那個服務會顯示「未安裝 CLI」或「未登入」。登入要使用者自己做（`claude auth login`、`codex login`），你不要代為輸入帳號密碼。
 - 使用者只用其中一個服務時，另一個不必安裝；它的圓環會一直顯示「—」，這是正常的。
 - 只裝了 Claude 或 ChatGPT／Codex 的桌面版、沒有對應的指令時，小工具讀不到額度，需要另外安裝指令版並登入。
@@ -48,11 +59,14 @@ npm.cmd run build -- --no-zip
 
 ### 3. 放到固定位置並啟動
 
+在倉庫資料夾裡，把整段當成一個指令執行：
+
 ```powershell
 $dest = "$env:LOCALAPPDATA\Programs\TokenWidget"
 Get-Process TokenWidget -ErrorAction SilentlyContinue | Stop-Process   # 只在更新舊版時需要
 Start-Sleep 2                                                          # 等檔案解除鎖定
 robocopy dist\TokenWidget $dest /MIR /NFL /NDL /NJH /NJS
+if ($LASTEXITCODE -ge 8) { throw "robocopy failed: $LASTEXITCODE" }
 Start-Process "$dest\TokenWidget.exe"
 ```
 
@@ -64,6 +78,8 @@ Start-Process "$dest\TokenWidget.exe"
 
 ### 你自己能查的
 
+啟動後等 5 秒再查：
+
 ```powershell
 Get-Process TokenWidget                                    # 有在執行
 Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run"   # 有一項指向 TokenWidget.exe
@@ -71,7 +87,7 @@ Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run"   # 有�
 
 `%APPDATA%\Token Widget\settings.json` 在使用者第一次改設定時才會建立，剛裝好沒有是正常的。
 
-想看程式自己的回報，可以在倉庫資料夾執行 `npx electron scripts/smoke.js`：它不顯示視窗，實際跑一輪後印出一份 JSON（視窗屬性、讀到的額度、錯誤訊息）。這會透過官方 CLI 讀使用者的真實額度，屬於正常用途。
+想看程式自己的回報，可以在倉庫資料夾執行 `npx.cmd electron scripts/smoke.js`（第一次會下載 Electron）：它不顯示視窗，實際跑一輪後印出一份 JSON（視窗屬性、讀到的額度、錯誤訊息）。這會透過官方 CLI 讀使用者的真實額度，屬於正常用途。
 
 ### 要請使用者親眼看的
 
