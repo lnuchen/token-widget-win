@@ -8,9 +8,16 @@
 
 ## 安裝
 
-### 方法一：在 Windows 電腦上請 Claude Code 安裝
+### 方法一：在 Windows 電腦上請 Claude Code 或 Codex 安裝
 
-把這個倉庫的網址交給 Windows 上的 Claude Code，請它「照 CLAUDE.md 安裝」。它會下載原始碼、在那台電腦上建置、放到固定位置並啟動。步驟都寫在 [CLAUDE.md](CLAUDE.md)，想自己動手也可以照著做。需要 Git 與 Node.js 22 以上。
+把下面這段貼給它：
+
+```text
+請下載 https://github.com/lnuchen/token-widget-win ，並照裡面的 CLAUDE.md 完整安裝到這台 Windows 電腦。
+缺少的工具先問我再安裝；需要連網、寫入專案外的資料夾或啟動程式時，請向我要求權限。
+```
+
+它會下載原始碼、在那台電腦上建置、放到固定位置並啟動。步驟都寫在 [CLAUDE.md](CLAUDE.md)，想自己動手也可以照著做。需要 Git 與 Node.js 22.12 以上。
 
 ### 方法二：搬 zip 過去
 
@@ -84,7 +91,7 @@
 
 ## 還沒在 Windows 上驗證的部分
 
-這個版本是在 Mac 上寫與測試的。以下只能在 Windows 上確認，第一次用請逐項看一下：
+這個版本是在 Mac 上寫的，之後在一台 Windows 11 電腦上安裝並執行過，但以下還沒有逐項確認，第一次用請看一下：
 
 - [ ] 小白點出現在主螢幕右側中央；工作列上沒有按鈕；Alt+Tab 裡沒有它
 - [ ] 點它或操作設定時，原本的視窗不會失去焦點
@@ -97,7 +104,7 @@
 
 ## 開發
 
-需要 Node.js 22 以上。
+需要 Node.js 22.12 以上。
 
 ```
 npm install

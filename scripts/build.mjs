@@ -25,7 +25,8 @@ fs.cpSync(koffi, path.join(stage, 'node_modules', 'koffi'), { recursive: true, f
 const native = `@koromix/koffi-win32-${arch}`, unpack = path.join(dist, 'native');
 fs.mkdirSync(unpack);
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
-const tarball = execFileSync(npm, ['pack', `${native}@${version}`, '--pack-destination', unpack, '--silent'], { encoding: 'utf8', shell: process.platform === 'win32' }).trim().split('\n').pop();
+// Run inside the folder instead of naming it: through the shell, a path with a space (C:\Users\John Smith) would be split in two.
+const tarball = execFileSync(npm, ['pack', `${native}@${version}`, '--silent'], { cwd: unpack, encoding: 'utf8', shell: process.platform === 'win32' }).trim().split('\n').pop();
 execFileSync('tar', ['-xzf', tarball], { cwd: unpack }); // a bare file name: some tar builds read "C:" as a remote host
 move(path.join(unpack, 'package'), path.join(stage, 'node_modules', native));
 fs.rmSync(unpack, { recursive: true, force: true });
