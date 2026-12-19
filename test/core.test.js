@@ -105,8 +105,20 @@ const screen = { left: 0, top: 0, right: 2560, bottom: 1440 };
 const front = (o) => ({ className: 'UnrealWindow', rect: screen, monitor: screen, zoomed: false, framed: false, onWidgetMonitor: true, ...o });
 const QUIET = 5;                                            // Windows: nothing special is going on
 test('a borderless game that fills the screen hides the widget', () => assert.equal(isFullscreen({ state: QUIET, foreground: front() }), true));
-test('exclusive fullscreen and presentation mode hide it whatever the window looks like', () => {
-  for (const state of [NOTIFICATION.D3D_FULL_SCREEN, NOTIFICATION.PRESENTATION]) assert.equal(isFullscreen({ state, foreground: null }), true);
+test('presentation mode hides it whatever the window looks like', () => {
+  assert.equal(isFullscreen({ state: NOTIFICATION.PRESENTATION, foreground: null }), true);
+});
+test('exclusive fullscreen hides it when the window in front fills the screen, frame or not', () => {
+  for (const framed of [false, true]) assert.equal(isFullscreen({ state: NOTIFICATION.D3D_FULL_SCREEN, foreground: front({ framed, zoomed: framed }) }), true);
+});
+// Seen on a real PC: Windows kept reporting exclusive fullscreen while an ordinary maximised app was in front,
+// and the widget never appeared at all. The report is global and can come from a program that is not in front.
+test('a lingering exclusive-fullscreen report does not hide it behind an ordinary maximised window', () => {
+  assert.equal(isFullscreen({ state: NOTIFICATION.D3D_FULL_SCREEN, foreground: front({ className: 'Chrome_WidgetWin_1', zoomed: true, framed: true, rect: { left: -8, top: -8, right: 2568, bottom: 1400 } }) }), false);
+});
+test('nor when nothing is in front, or the fullscreen program is on the other monitor', () => {
+  assert.equal(isFullscreen({ state: NOTIFICATION.D3D_FULL_SCREEN, foreground: null }), false);
+  assert.equal(isFullscreen({ state: NOTIFICATION.D3D_FULL_SCREEN, foreground: front({ onWidgetMonitor: false }) }), false);
 });
 test('the vaguer "busy" state alone does not hide it, so a stray report cannot make the widget vanish for good', () => {
   assert.equal(isFullscreen({ state: 2, foreground: front({ rect: { left: 100, top: 80, right: 1700, bottom: 1000 } }) }), false);

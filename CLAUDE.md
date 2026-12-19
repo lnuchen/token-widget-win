@@ -37,7 +37,7 @@ npm run build -- --no-zip
 ```
 
 - 倉庫是私人的，`git clone` 時 Git 會開瀏覽器請使用者登入 GitHub，這一步由使用者完成。
-- `npm test` 應該是 35 項全過。有失敗就先停下來回報，不要帶著失敗繼續安裝。
+- `npm test` 應該是 38 項全過。有失敗就先停下來回報，不要帶著失敗繼續安裝。
 - 建置結果在 `dist\TokenWidget\`，裡面有 `TokenWidget.exe`。
 
 ### 3. 放到固定位置並啟動

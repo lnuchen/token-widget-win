@@ -19,13 +19,17 @@ const hasFrame = (style) => (style & (WS_DLGFRAME | WS_THICKFRAME)) !== 0;
  * { className, rect, monitor, zoomed, framed, onWidgetMonitor }, or null when there is none.
  */
 function isFullscreen({ state, foreground }) {
-  if (state === NOTIFICATION.D3D_FULL_SCREEN || state === NOTIFICATION.PRESENTATION) return true;
+  if (state === NOTIFICATION.PRESENTATION) return true;
   if (!foreground || !foreground.rect || !foreground.monitor) return false;
   if (SHELL.has(foreground.className)) return false;
   if (!foreground.onWidgetMonitor) return false;            // a game on the other monitor is not in the way
+  const fills = covers(foreground.rect, foreground.monitor);
+  // Windows' "exclusive fullscreen" report is global and can linger while an ordinary window is in front (seen on a
+  // real PC: the widget never appeared). It counts only when the window in front really fills the screen, frame or not.
+  if (state === NOTIFICATION.D3D_FULL_SCREEN) return fills;
   // An ordinary maximised window can cover everything when the taskbar hides itself; that is still ordinary work.
   if (foreground.zoomed && foreground.framed) return false;
-  return covers(foreground.rect, foreground.monitor);
+  return fills;
 }
 
 const TYPES = {
